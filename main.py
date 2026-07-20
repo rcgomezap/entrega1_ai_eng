@@ -9,7 +9,7 @@ try:
 except ImportError:
     pass
 
-from clients.clients import LLMClientFactory
+from clients.clients import AsyncLLMManager
 from schemas import ChatMessage
 
 async def main() -> None:
@@ -28,7 +28,7 @@ async def main() -> None:
     
     # 2. Initialize the client using the Factory
     try:
-        client = LLMClientFactory.get_client()
+        client = AsyncLLMManager.get_client()
     except ValueError as e:
         print(f"Configuration Error: {e}")
         sys.exit(1)
