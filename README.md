@@ -27,7 +27,7 @@ Ensure you have [uv](https://github.com/astral-sh/uv) installed on your system.
 Setup & Configuration
 ---------------------
 
-1.  Bashuv sync
+1.  uv sync
     
 2.  Copy the environment template:Bashcp .env.example .envOpen .env and fill in your API keys. Set the CLIENT\_PROVIDER variable to either OPEN\_AI or ANTHROPIC.Note: To use OpenRouter, set the provider to OPEN\_AI and change the OPENAI\_BASE\_URL to \[https://openrouter.ai/api/v1\](https://openrouter.ai/api/v1).
     
