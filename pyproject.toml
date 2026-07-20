@@ -11,3 +11,8 @@ dependencies = [
     "pydantic>=2.13.4",
     "python-dotenv>=1.2.2",
 ]
+
+[dependency-groups]
+dev = [
+    "vscode-common-python-lsp>=0.8.1",
+]
