@@ -24,10 +24,12 @@ class OpenAIClient(BaseLLMClient):
         model: str = "gpt-4o", 
         api_key: Optional[str] = None, 
         base_url: Optional[str] = None,
-        max_tokens: Optional[int] = None
+        max_tokens: Optional[int] = None,
+        temperature: Optional[float] = None
     ):
         self.model = model
         self.max_tokens = max_tokens or int(os.environ.get("OPENAI_MAX_TOKENS", "4096"))
+        self.temperature = temperature if temperature is not None else float(os.environ.get("OPENAI_TEMPERATURE", "0.7"))
         
         self.client = AsyncOpenAI(
             api_key=api_key or os.environ.get("OPENAI_API_KEY"),
@@ -46,7 +48,8 @@ class OpenAIClient(BaseLLMClient):
             model=self.model,
             messages=formatted_messages,
             stream=True,
-            max_tokens=self.max_tokens
+            max_tokens=self.max_tokens,
+            temperature=self.temperature
         )
         
         stream_iter = cast(Any, stream)
@@ -78,10 +81,12 @@ class AnthropicClient(BaseLLMClient):
         model: str = "claude-3-5-sonnet-20240620", 
         api_key: Optional[str] = None,
         base_url: Optional[str] = None,
-        max_tokens: Optional[int] = None
+        max_tokens: Optional[int] = None,
+        temperature: Optional[float] = None
     ):
         self.model = model
         self.max_tokens = max_tokens or int(os.environ.get("ANTHROPIC_MAX_TOKENS", "4096"))
+        self.temperature = temperature if temperature is not None else float(os.environ.get("ANTHROPIC_TEMPERATURE", "0.7"))
         
         self.client = AsyncAnthropic(
             api_key=api_key or os.environ.get("ANTHROPIC_API_KEY"),
@@ -105,6 +110,7 @@ class AnthropicClient(BaseLLMClient):
             stream_ctx = self.client.messages.stream(
                 model=self.model,
                 max_tokens=self.max_tokens,
+                temperature=self.temperature,
                 messages=anthropic_messages,
                 system=system_prompt
             )
@@ -112,6 +118,7 @@ class AnthropicClient(BaseLLMClient):
             stream_ctx = self.client.messages.stream(
                 model=self.model,
                 max_tokens=self.max_tokens,
+                temperature=self.temperature,
                 messages=anthropic_messages
             )
             
@@ -146,7 +153,7 @@ class AnthropicClient(BaseLLMClient):
                     )
 
 
-class AsyncLLMManager:
+class LLMClientFactory:
     """Factory class to instantiate the correct LLM client based on environment variables."""
     
     @staticmethod
@@ -161,14 +168,16 @@ class AsyncLLMManager:
                 model=os.environ.get("OPENAI_MODEL", "gpt-4o"),
                 api_key=os.environ.get("OPENAI_API_KEY"),
                 base_url=os.environ.get("OPENAI_BASE_URL"),
-                max_tokens=int(os.environ.get("OPENAI_MAX_TOKENS", "4096"))
+                max_tokens=int(os.environ.get("OPENAI_MAX_TOKENS", "4096")),
+                temperature=float(os.environ.get("OPENAI_TEMPERATURE", "0.7"))
             )
         elif provider == "ANTHROPIC":
             return AnthropicClient(
                 model=os.environ.get("ANTHROPIC_MODEL", "claude-3-5-sonnet-20240620"),
                 api_key=os.environ.get("ANTHROPIC_API_KEY"),
                 base_url=os.environ.get("ANTHROPIC_BASE_URL"),
-                max_tokens=int(os.environ.get("ANTHROPIC_MAX_TOKENS", "4096"))
+                max_tokens=int(os.environ.get("ANTHROPIC_MAX_TOKENS", "4096")),
+                temperature=float(os.environ.get("ANTHROPIC_TEMPERATURE", "0.7"))
             )
         else:
             raise ValueError(f"Unsupported CLIENT_PROVIDER: {provider}. Use 'OPEN_AI' or 'ANTHROPIC'.")
