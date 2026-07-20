@@ -153,7 +153,7 @@ class AnthropicClient(BaseLLMClient):
                     )
 
 
-class LLMClientFactory:
+class AsyncLLMManager:
     """Factory class to instantiate the correct LLM client based on environment variables."""
     
     @staticmethod
